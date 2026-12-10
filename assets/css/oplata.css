@@ -1,0 +1,136 @@
+/* oplata.css — только для страницы оплаты */
+
+main > section { padding: 0 0 56px; }
+
+.oplata-tarify { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px; }
+.oplata-tarif {
+  position: relative; display: grid; gap: 8px; align-content: start;
+  padding: 24px 22px 22px;
+  background: rgba(239,229,205,.6);
+  border: 1px solid rgba(43,33,26,.4);
+  box-shadow: inset 0 0 0 5px rgba(239,229,205,.4), inset 0 0 0 6px rgba(43,33,26,.12);
+  cursor: pointer; text-align: left;
+  transition: transform .25s, box-shadow .25s;
+}
+.oplata-tarif:hover { transform: translateY(-4px); }
+.oplata-tarif.vybran { box-shadow: inset 0 0 0 5px rgba(239,229,205,.4), inset 0 0 0 7px var(--c-surik); transform: translateY(-4px); }
+.oplata-tarif .nazvanie { line-height: 1; }
+.oplata-tarif .tsena { display: flex; align-items: baseline; gap: 8px; }
+.oplata-tarif .tsena .znachenie { line-height: 1; }
+.oplata-tarif .opisanie { line-height: 1.45; }
+
+.oplata-razmetka { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, .7fr); gap: 30px; align-items: start; }
+
+.sposoby { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
+.sposob-knopka {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 13px 12px; background: rgba(226,213,184,.5);
+  border: 1px solid rgba(43,33,26,.4);
+  transition: .2s;
+  text-transform: uppercase; letter-spacing: .12em;
+}
+.sposob-knopka:hover { background: var(--c-bumaga-svet); transform: translateY(-2px); }
+.sposob-knopka.active { background: var(--c-chernila); border-color: var(--c-chernila); }
+.sposob-knopka.active p { color: var(--c-belyy); }
+
+.pole-ryad { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.pole-nabor { display: grid; gap: 16px; }
+
+.soglasie { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.soglasie input { width: 18px; height: 18px; margin-top: 3px; flex: 0 0 18px; accent-color: var(--c-surik); }
+.soglasie p { line-height: 1.45; }
+.soglasie a { color: var(--c-siniy); border-bottom: 1px solid rgba(51,86,111,.4); }
+.soglasie a:hover { color: var(--c-surik); border-color: var(--c-surik); }
+.pole-oshibka .soglasie p { color: var(--c-surik); }
+
+.forma-itog { display: grid; gap: 10px; margin-top: 4px; }
+.forma-itog .knopka { width: 100%; }
+
+/* СБП */
+.sbp-stol { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 28px; align-items: start; }
+.kvad-ramka {
+  position: relative; width: max-content; max-width: 100%; margin: 0 auto;
+  padding: 12px; background: #f7f2e4;
+  border: 1px solid rgba(43,33,26,.55);
+  box-shadow: inset 0 0 0 1px rgba(246,239,221,.6), 0 10px 22px rgba(66,46,24,.2);
+}
+.kvad-ramka canvas { width: 166px; height: 166px; }
+.kvad-znak {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--c-bumaga-svet); border: 2px solid #f7f2e4; color: var(--c-surik);
+}
+.shagi { display: grid; gap: 16px; }
+.shag { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; align-items: start; }
+.shag-nomer {
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(43,33,26,.45); border-radius: 50%;
+  background: rgba(226,213,184,.5);
+  box-shadow: inset 0 1px 3px rgba(43,33,26,.12);
+}
+.shag-tekst { display: grid; gap: 4px; }
+
+/* Кошельки */
+.koshelki { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+.koshelek-plitka {
+  display: grid; gap: 8px; justify-items: start; padding: 16px;
+  background: rgba(226,213,184,.5);
+  border: 1px solid rgba(43,33,26,.35);
+  cursor: pointer; text-align: left; transition: .2s;
+}
+.koshelek-plitka:hover { transform: translateY(-3px); background: var(--c-bumaga-svet); }
+.koshelek-plitka.active { box-shadow: inset 0 0 0 2px var(--c-surik); background: var(--c-bumaga-svet); }
+.koshelek-znak {
+  width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(43,33,26,.5);
+  background: linear-gradient(160deg, #6d5b45, #2b211a);
+  color: var(--c-belyy);
+}
+.koshelek-plitka > p.s-metka { text-transform: uppercase; letter-spacing: .1em; }
+
+/* Базовый тариф: без кассы */
+.besplatno {
+  display: grid; gap: 14px; justify-items: start; padding: 24px 26px;
+  background: rgba(226,213,184,.45);
+  border: 1px solid rgba(43,33,26,.35);
+  box-shadow: inset 0 0 0 5px rgba(226,213,184,.4), inset 0 0 0 6px rgba(43,33,26,.15);
+}
+.besplatno > p.s-zagolovok { line-height: 1.1; }
+
+/* Сводка заказа */
+.svodka { position: sticky; top: 160px; }
+.svodka-tarif { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.svodka-tarif .tsena { color: var(--c-surik); line-height: 1; }
+.svodka-ornament { margin: 14px 0 18px; }
+.svodka-vozmozhnosti { display: grid; gap: 10px; margin-bottom: 20px; }
+.svodka-punkt { display: flex; gap: 10px; align-items: flex-start; }
+.svodka-punkt .ikonka { flex: 0 0 15px; width: 15px; height: 15px; margin-top: 3px; color: var(--c-siniy); }
+.svodka-punkt.net .ikonka { color: var(--c-tuskly); }
+.svodka-punkt.net p { color: var(--c-tuskly); }
+.svodka-stroki {
+  display: grid; gap: 10px; padding: 16px 0;
+  border-top: 1px dashed rgba(43,33,26,.32);
+  border-bottom: 1px dashed rgba(43,33,26,.32);
+}
+.svodka-stroka { display: flex; justify-content: space-between; gap: 12px; }
+.svodka-stroka p { text-transform: uppercase; letter-spacing: .12em; }
+.svodka-itog { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 16px; }
+.svodka-itog > p.s-metka { text-transform: uppercase; letter-spacing: .14em; }
+.svodka-itog .summa { color: var(--c-surik); line-height: 1; }
+
+/* Медиа */
+@media (max-width: 1199px) {
+  .oplata-tarify { grid-template-columns: 1fr; }
+  .oplata-razmetka { grid-template-columns: 1fr; }
+  .svodka { position: static; }
+}
+@media (max-width: 899px) {
+  .sbp-stol { grid-template-columns: 1fr; }
+  .sposoby { grid-template-columns: 1fr; }
+  .koshelki { grid-template-columns: 1fr; }
+}
+@media (max-width: 575px) {
+  .pole-ryad { grid-template-columns: 1fr; }
+}

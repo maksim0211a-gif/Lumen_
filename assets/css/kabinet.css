@@ -1,0 +1,153 @@
+/* kabinet.css — только для кабинета */
+
+main > section { padding: 0 0 56px; }
+main > section + section { padding-top: 56px; border-top: 3px double rgba(43,33,26,.25); }
+
+/* Шапка кабинета */
+.kabinet-shapka {
+  display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+  padding: 4px 2px 24px; margin-bottom: 32px;
+  border-bottom: 3px double rgba(43,33,26,.35);
+}
+.kabinet-ava {
+  position: relative; width: 76px; height: 76px; flex: 0 0 76px;
+  border-radius: 50%; overflow: hidden;
+  border: 1px solid rgba(43,33,26,.55);
+  box-shadow: inset 0 0 0 3px var(--c-bumaga-svet), inset 0 0 0 4px rgba(43,33,26,.3);
+  background: radial-gradient(circle at 34% 30%, #6b5a45, #2b211a);
+}
+.kabinet-ava img { width: 100%; height: 100%; object-fit: cover; }
+.kabinet-ava-simbol {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: var(--c-belyy);
+}
+.kabinet-kto > p.s-zagolovok { line-height: 1.05; }
+
+/* Раскладка разделов */
+.kabinet-razdel {
+  display: grid; grid-template-columns: 258px minmax(0, 1fr);
+  gap: 36px; align-items: start;
+}
+.razdel-spisok { position: sticky; top: 160px; display: grid; gap: 12px; }
+.razdel-knopka {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 14px 16px; background: rgba(239,229,205,.6);
+  border: 1px solid rgba(43,33,26,.4); transition: .2s; text-align: left;
+}
+.razdel-knopka:hover { background: var(--c-bumaga-svet); transform: translateX(3px); }
+.razdel-knopka .ikonka { color: var(--c-sepia); flex: 0 0 18px; }
+.razdel-knopka > p.s-metka { text-transform: uppercase; letter-spacing: .12em; }
+.razdel-knopka .schet {
+  margin-left: auto; padding-left: 10px;
+  border-left: 1px solid rgba(43,33,26,.28); color: var(--c-tuskly);
+}
+.razdel-knopka.active { background: var(--c-chernila); border-color: var(--c-chernila); }
+.razdel-knopka.active > p.s-metka,
+.razdel-knopka.active .schet { color: var(--c-belyy); }
+.razdel-knopka.active .ikonka { color: var(--c-belyy); }
+.razdel-panel { display: none; }
+.razdel-panel.active { display: block; }
+
+/* История */
+.istoriya { display: grid; gap: 18px; }
+.zapis-istorii {
+  display: grid; grid-template-columns: 190px minmax(0, 1fr) auto;
+  gap: 22px; align-items: center; padding: 16px 18px;
+  background: rgba(239,229,205,.55);
+  border: 1px solid rgba(43,33,26,.35);
+  box-shadow: inset 0 0 0 5px rgba(239,229,205,.35), inset 0 0 0 6px rgba(43,33,26,.1);
+  transition: transform .25s;
+}
+.zapis-istorii:hover { transform: translateY(-3px); }
+.zapis-kadr {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden;
+  border: 1px solid rgba(43,33,26,.5);
+  background: linear-gradient(165deg, #4a748f 0%, #24465d 55%, #12242f 100%);
+}
+.zapis-typ {
+  position: absolute; left: 8px; bottom: 8px; z-index: 4; padding: 3px 8px;
+  background: rgba(24,16,8,.6); border: 1px solid rgba(246,239,221,.35);
+  color: var(--c-belyy); text-transform: uppercase; letter-spacing: .12em;
+}
+.zapis-tekst { display: grid; gap: 8px; min-width: 0; }
+.zapis-tekst > p.nazvanie { line-height: 1.1; }
+.zapis-istorii:hover .nazvanie { color: var(--c-surik); }
+.zapis-tekst .svedeniya > p { text-transform: uppercase; letter-spacing: .12em; }
+.zapis-progress { display: grid; gap: 6px; }
+.zapis-progress-verh { display: flex; justify-content: space-between; gap: 10px; }
+.zapis-progress-verh p { text-transform: uppercase; letter-spacing: .12em; }
+.zapis-shkala {
+  height: 6px; background: rgba(43,33,26,.18);
+  border: 1px solid rgba(43,33,26,.25); position: relative; overflow: hidden;
+}
+.zapis-zapolnenie {
+  position: absolute; top: -1px; bottom: -1px; left: -1px;
+  width: 0; background: var(--c-surik); transition: width .9s ease-out;
+}
+.zapis-deystviya { display: flex; gap: 10px; }
+
+/* Подписка */
+.podpiska-tekushchaya {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px; align-items: center; padding: 26px 30px; margin-bottom: 30px;
+  color: var(--c-belyy);
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255,240,210,.08), transparent 46%),
+    linear-gradient(180deg, #2e241b, #201913);
+  border: 1px solid rgba(43,33,26,.8);
+  box-shadow: 0 16px 30px rgba(66,46,24,.28);
+}
+.podpiska-tekushchaya .shtamp { color: #d9b48a; justify-self: start; }
+.podpiska-svedeniya { display: grid; gap: 8px; }
+.podpiska-svedeniya > p.s-zagolovok { line-height: 1.05; }
+.podpiska-pravo { display: grid; gap: 12px; justify-items: end; }
+.podpiska-status {
+  display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px;
+  border: 1px solid rgba(246,239,221,.45);
+  text-transform: uppercase; letter-spacing: .12em;
+}
+.podpiska-status::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%; background: #7fbf9c;
+}
+.podpiska-tekushchaya .knopka { border-color: var(--c-bumaga-svet); color: var(--c-bumaga-svet); }
+.podpiska-tekushchaya .knopka:hover { background: var(--c-surik); border-color: var(--c-surik); color: var(--c-belyy); }
+
+.tarify { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.tarif {
+  position: relative; display: grid; gap: 14px; align-content: start;
+  padding: 26px 24px 24px; background: rgba(239,229,205,.6);
+  border: 1px solid rgba(43,33,26,.4);
+  box-shadow: inset 0 0 0 5px rgba(239,229,205,.4), inset 0 0 0 6px rgba(43,33,26,.12);
+  transition: transform .25s;
+}
+.tarif:hover { transform: translateY(-5px); }
+.tarif-tekushchiy { box-shadow: inset 0 0 0 5px rgba(239,229,205,.4), inset 0 0 0 7px var(--c-siniy); }
+.tarif-nazvanie { display: grid; gap: 4px; }
+.tarif-nazvanie > p.s-zagolovok { line-height: 1; }
+.tarif-cena { display: flex; align-items: baseline; gap: 8px; }
+.tarif-cena .znachenie { line-height: 1; }
+.tarif-usloviya { text-transform: uppercase; letter-spacing: .12em; }
+.tarif-spisok {
+  display: grid; gap: 10px; padding: 16px 0;
+  border-top: 1px dashed rgba(43,33,26,.32);
+  border-bottom: 1px dashed rgba(43,33,26,.32);
+}
+.tarif-punkt { display: flex; gap: 10px; align-items: flex-start; }
+.tarif-punkt .ikonka { flex: 0 0 15px; width: 15px; height: 15px; margin-top: 3px; color: var(--c-siniy); }
+.tarif-punkt.net .ikonka { color: var(--c-tuskly); }
+.tarif-punkt.net p { color: var(--c-tuskly); }
+.tarif .knopka { width: 100%; margin-top: auto; }
+
+/* Медиа */
+@media (max-width: 899px) {
+  .kabinet-razdel { grid-template-columns: 1fr; }
+  .razdel-spisok { position: static; }
+  .zapis-istorii { grid-template-columns: 140px 1fr; }
+  .zapis-deystviya { grid-column: 1 / -1; }
+  .tarify { grid-template-columns: 1fr; }
+  .podpiska-tekushchaya { grid-template-columns: 1fr; }
+  .podpiska-pravo { justify-items: start; }
+}
+@media (max-width: 575px) {
+  .zapis-istorii { grid-template-columns: 1fr; }
+}

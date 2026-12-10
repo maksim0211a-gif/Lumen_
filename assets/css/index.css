@@ -1,0 +1,265 @@
+/* index.css — стили только для главной страницы */
+
+main > section { padding-bottom: 76px; }
+
+.zagolovok-str {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; margin-bottom: 22px; padding-bottom: 12px;
+  border-bottom: 3px double rgba(43, 33, 26, .35);
+}
+
+/* =========================================
+   БАННЕР-КАРУСЕЛЬ (ИСПРАВЛЕНО)
+   ========================================= */
+.banner {
+  padding: 12px; background: var(--c-bumaga-svet);
+  border: 1px solid rgba(43, 33, 26, .5);
+  box-shadow: inset 0 0 0 1px rgba(43, 33, 26, .18), 0 18px 36px rgba(66, 46, 24, .22);
+}
+.banner-okno {
+  position: relative; height: 540px; overflow: hidden;
+  border: 1px solid rgba(43, 33, 26, .5); background: var(--c-chernila);
+}
+.banner-podpis { display: flex; justify-content: space-between; gap: 16px; padding: 10px 4px 2px; }
+
+/* Слайд — контейнер для видео и текста */
+.slaid {
+  position: absolute; inset: 0;
+  overflow: hidden;
+  opacity: 0; transition: opacity .6s;
+  /* Фоновые цвета на случай, если видео не загрузится */
+  background: #1a1512; 
+}
+.slaid.active { opacity: 1; }
+
+/* Убираем старые градиентные фоны, так как теперь у нас видео */
+.slaid-1, .slaid-2, .slaid-3 { background: #1a1512; }
+
+/* Видео на весь блок */
+.slaid .video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Заполняет весь блок, обрезая лишнее */
+  z-index: 1;
+}
+
+/* Затемняющий градиент ПОВЕРХ видео для читаемости текста */
+.slaid::before {
+  content: "";
+  position: absolute; inset: 0; z-index: 2;
+  background: linear-gradient(180deg, transparent 20%, rgba(24, 16, 8, 0.9) 100%);
+  pointer-events: none; /* Чтобы клики проходили сквозь градиент */
+}
+
+/* Текстовый слой поверх видео */
+.slaid-soderzhimoe {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end; /* Прижимаем контент к низу */
+  align-items: flex-start;
+  height: 100%;
+  padding: 48px;
+  max-width: 620px;
+  left: 20px; /* Ваш отступ слева */
+}
+
+/* Цвета штампа для разных слайдов */
+.slaid-1 .shtamp { color: #f2b9a6; }
+.slaid-2 .shtamp { color: #bcd8dc; }
+.slaid-3 .shtamp { color: #f6c39f; }
+
+.slaid-soderzhimoe > p.s-zagolovok { line-height: 1.1; }
+.slaid-soderzhimoe > p.s-metka { text-transform: uppercase; letter-spacing: .14em; }
+
+/* Кнопки управления (стрелки) */
+.baner-pult {
+  position: absolute; right: 32px; bottom: 32px; z-index: 5;
+  display: flex; align-items: center; gap: 10px;
+}
+.baner-pult .strelka {
+  background: rgba(24, 16, 8, .45);
+  border-color: rgba(246, 239, 221, .55);
+  color: var(--c-belyy);
+}
+.baner-pult .strelka:hover { background: var(--c-belyy); color: var(--c-chernila); }
+
+/* Кнопка звука */
+.zvuk {
+  position: absolute; top: 24px; right: 24px; z-index: 5;
+  width: 42px; height: 42px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(246, 239, 221, .5);
+  border-radius: 50%;
+  background: rgba(24, 16, 8, .4);
+  color: var(--c-belyy);
+  cursor: pointer;
+}
+.zvuk .ikona-vkl { display: none; }
+.zvuk.vkl .ikona-vkl { display: block; }
+.zvuk.vkl .ikona-vykl { display: none; }
+
+/* =========================================
+   ОСТАЛЬНЫЕ СТИЛИ (БЕЗ ИЗМЕНЕНИЙ)
+   ========================================= */
+
+/* Лента */
+.lenta {
+  margin: 56px 0; padding: 14px 0; overflow: hidden;
+  background: rgba(239, 229, 205, .45);
+  border-top: 3px double rgba(43, 33, 26, .4);
+  border-bottom: 3px double rgba(43, 33, 26, .4);
+}
+.lenta-trek { display: flex; width: max-content; animation: beg 34s linear infinite; }
+.lenta:hover .lenta-trek { animation-play-state: paused; }
+.lenta-nabor { display: flex; align-items: center; gap: 48px; padding-right: 48px; }
+.lenta-item {
+  display: flex; align-items: center; gap: 48px;
+  white-space: nowrap;
+  text-transform: uppercase; letter-spacing: .14em;
+}
+@keyframes beg { to { transform: translateX(-50%); } }
+
+/* Карусель новинок */
+.trek {
+  display: flex; gap: 24px; overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 6px;
+}
+.trek::-webkit-scrollbar { display: none; }
+.trek .kartochka { flex: 0 0 280px; scroll-snap-align: start; }
+
+.poloska {
+  margin-top: 22px; height: 4px;
+  background: rgba(43, 33, 26, .18);
+  border: 1px solid rgba(43, 33, 26, .25);
+}
+.progress { height: 100%; width: 15%; background: var(--c-surik); transition: width .2s; }
+
+/* Жанры */
+.zhanry { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 34px; }
+.chip {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 15px;
+  background: rgba(239, 229, 205, .6);
+  border: 1px solid rgba(43, 33, 26, .4);
+  transition: .2s;
+}
+.chip p { text-transform: uppercase; letter-spacing: .14em; }
+.chip:hover { background: var(--c-bumaga-svet); transform: translateY(-1px); }
+.chip.active { background: var(--c-chernila); border-color: var(--c-chernila); }
+.chip.active p, .chip.active p span { color: var(--c-belyy); }
+
+.tochka {
+  width: 9px; height: 9px; border-radius: 50%;
+  flex-shrink: 0; border: 1px solid rgba(43,33,26,.35);
+}
+.tochka-drama { background: #5b7186; }
+.tochka-komediya { background: #c9a227; }
+.tochka-uzhasy { background: #3f8a68; }
+.tochka-boevik { background: #c0392b; }
+.tochka-fantastika { background: #3d7dc4; }
+.tochka-anime { background: #d457a8; }
+
+/* Сетка "смотрят" */
+.setka { display: grid; grid-template-columns: repeat(6, 1fr); gap: 34px 22px; }
+.net-nichego { padding: 24px 0; }
+
+/* Цитата */
+.citata-plita {
+  max-width: 1100px; margin: 0 auto; padding: 48px 56px;
+  background: rgba(239, 229, 205, .5);
+  border-left: 4px double var(--c-surik);
+  border-top: 1px solid rgba(43, 33, 26, .3);
+  border-right: 1px solid rgba(43, 33, 26, .3);
+  border-bottom: 1px solid rgba(43, 33, 26, .3);
+}
+.citata-plita > p { line-height: 1.1; font-style: italic; }
+.bukvica {
+  float: left; padding: 8px 14px 0 0;
+  font-size: 86px; line-height: .78; font-style: normal; color: var(--c-surik);
+}
+.citata-podpis { margin-top: 22px; text-transform: uppercase; letter-spacing: .14em; }
+
+/* Подборка */
+.podbor-zakryt {
+  display: grid; justify-items: center; gap: 16px; text-align: center;
+  padding: 60px 24px; color: var(--c-sepia);
+  background: rgba(239, 229, 205, .45);
+  border: 1px solid rgba(43, 33, 26, .4);
+  box-shadow: inset 0 0 0 6px rgba(239, 229, 205, .5), inset 0 0 0 7px rgba(43, 33, 26, .2);
+}
+.pechat { width: 78px; height: 78px; color: var(--c-surik); }
+.knopka-vhod {
+  padding: 13px 28px; border: 1px solid var(--c-chernila);
+  background: var(--c-chernila); color: var(--c-belyy);
+  transition: .2s;
+}
+.knopka-vhod > p { text-transform: uppercase; letter-spacing: .14em; }
+.knopka-vhod:hover { background: var(--c-surik); border-color: var(--c-surik); }
+.podbor-opisanie { max-width: 680px; margin-bottom: 30px; }
+.podbor-setka { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.podbor-kartochka {
+  display: grid; gap: 14px; padding: 14px;
+  background: rgba(239, 229, 205, .7);
+  box-shadow: 0 6px 16px rgba(66, 46, 24, .14);
+  transition: transform .2s, box-shadow .2s;
+}
+.podbor-kartochka:hover { transform: translateY(-3px); box-shadow: 0 14px 26px rgba(66, 46, 24, .22); }
+.podbor-poster {
+  position: relative; height: 170px; overflow: hidden;
+}
+.podbor-procent {
+  position: absolute; top: 8px; right: 8px; z-index: 4;
+  padding: 2px 8px; background: var(--c-bumaga-svet);
+  border: 1px solid rgba(43, 33, 26, .5);
+}
+.podbor-tekst { display: grid; gap: 6px; align-content: start; }
+.podbor-tekst > p.s-metka { text-transform: uppercase; letter-spacing: .14em; }
+.podbor-tekst > p.s-zagolovok { line-height: 1.1; }
+
+/* Медиа-адаптивы главной */
+@media (max-width: 1199px) {
+  .banner-okno { height: 480px; }
+  .slaid-soderzhimoe { padding: 36px; }
+  .setka { grid-template-columns: repeat(3, 1fr); }
+  .podbor-setka { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 899px) {
+  .banner-okno { height: 430px; }
+  .slaid-soderzhimoe { padding: 28px; }
+  .slaid-soderzhimoe > p.s-zagolovok { font-size: var(--t-48); }
+  .lenta { margin: 40px 0; }
+  .lenta-nabor, .lenta-item { gap: 30px; }
+  .citata-plita { padding: 36px 32px; }
+  .citata-plita > p { font-size: var(--t-32); }
+  .setka { grid-template-columns: repeat(2, 1fr); }
+  main > section { padding-bottom: 56px; }
+}
+@media (max-width: 699px) {
+  .banner-okno { height: 400px; }
+  .setka { gap: 26px 16px; }
+  .podbor-setka { gap: 16px; }
+}
+@media (max-width: 575px) {
+  .banner { padding: 8px; }
+  .banner-okno { height: 380px; }
+  .slaid-soderzhimoe { padding: 22px; gap: 10px; left: 0; }
+  .slaid-soderzhimoe > p.s-zagolovok { font-size: var(--t-32); }
+  .baner-pult { right: 16px; bottom: 16px; }
+  .zvuk { top: 14px; right: 14px; width: 36px; height: 36px; }
+  .verh { flex-wrap: wrap; align-items: flex-start; }
+  .verh-tekst > p.s-zagolovok { font-size: var(--t-24); }
+  .citata-plita { padding: 28px 22px; }
+  .citata-plita > p { font-size: var(--t-20); }
+  .bukvica { font-size: 56px; padding-right: 10px; }
+  .podbor-zakryt { padding: 40px 18px; }
+  .setka { grid-template-columns: 1fr; }
+  .podbor-setka { grid-template-columns: 1fr; }
+  .podbor-kartochka { grid-template-columns: 110px 1fr; align-items: center; }
+  .podbor-poster { height: 150px; }
+}
