@@ -20,6 +20,7 @@
   const svodkaTarif = document.getElementById('svodkaTarif');
   const svodkaSposob = document.getElementById('svodkaSposob');
   const svodkaItog = document.getElementById('svodkaItog');
+  const tarifInput = document.getElementById('tarifInput');
 
   if (!formaOplaty) return;
 
@@ -98,11 +99,19 @@
     t.vozmozhnosti.forEach(p => {
       const s = document.createElement('div');
       s.className = 'svodka-punkt' + (p.est ? '' : ' net');
-      s.innerHTML = '<svg class="ikonka"><use href="#' + (p.est ? 'ikon-galochka' : 'ikon-krestik') + '"/></svg><p class="s-tekst t-14 c-sepia">' + p.tekst + '</p>';
+      s.innerHTML = '<svg class="ikonka"><use href="#' + (p.est ? 'ikon-galochka' : 'ikon-krest') + '"/></svg><p class="s-tekst t-14 c-sepia">' + p.tekst + '</p>';
       svodkaVozmozhnosti.appendChild(s);
     });
-    if (t.platnyy) { formaOplaty.hidden = false; besplatnoZametka.hidden = true; sposobSpisok.style.display = ''; }
-    else { formaOplaty.hidden = true; besplatnoZametka.hidden = false; sposobSpisok.style.display = 'none'; }
+    if (t.platnyy) {
+      formaOplaty.hidden = false;
+      besplatnoZametka.hidden = true;
+      sposobSpisok.style.display = '';
+    } else {
+      formaOplaty.hidden = true;
+      besplatnoZametka.hidden = false;
+      sposobSpisok.style.display = 'none';
+    }
+    if (tarifInput) tarifInput.value = vybrannyyTarif;
     pokazatPolyaSposoba();
     if (vybrannyySposob === 'sbp') obnovitKvad();
   }
@@ -212,11 +221,16 @@
     if (p) p.textContent = '';
   });
 
-  /* Без анимации — сразу в кабинет */
   formaOplaty.addEventListener('submit', e => {
-    e.preventDefault();
-    if (!proveritFormu()) return;
-    window.location.href = 'kabinet.php';
+    if (!proveritFormu()) {
+      e.preventDefault();
+      return;
+    }
+    // Не отключаем кнопку, чтобы do_pay ушёл в POST.
+    if (knopkaOplatit) {
+      const p = knopkaOplatit.querySelector('p');
+      if (p) p.textContent = 'Обработка…';
+    }
   });
 
   (function zapustit() {

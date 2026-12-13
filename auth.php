@@ -115,7 +115,7 @@ $seeds = $pdo->query("SELECT login, display_name, role FROM users WHERE login IN
 <?php include __DIR__ . '/header.php'; ?>
 
 <main>
-  <section style="padding-top:0;">
+  <section class="auth-section">
     <div class="container">
       <div class="kroshki">
         <a href="index.php"><p class="s-metka t-16 c-tuskly">Главная</p></a>
@@ -141,7 +141,6 @@ $seeds = $pdo->query("SELECT login, display_name, role FROM users WHERE login IN
           </div>
 
           <?php if ($mode === 'login'): ?>
-          <!-- Добавлен autocomplete="off" к форме и полям -->
           <form class="forma" method="post" action="auth.php?mode=login" autocomplete="off">
             <div class="pole">
               <p class="s-metka t-12 c-sepia">Логин или e-mail</p>
@@ -149,7 +148,6 @@ $seeds = $pdo->query("SELECT login, display_name, role FROM users WHERE login IN
             </div>
             <div class="pole">
               <p class="s-metka t-12 c-sepia">Пароль</p>
-              <!-- Для пароля используем new-password, чтобы браузер не подставлял старый -->
               <div class="pole-vvod"><input type="password" name="password" placeholder="••••••" required autocomplete="new-password"></div>
             </div>
             <div class="forma-itog">
@@ -157,7 +155,6 @@ $seeds = $pdo->query("SELECT login, display_name, role FROM users WHERE login IN
             </div>
           </form>
           <?php else: ?>
-          <!-- Добавлен autocomplete="off" к форме регистрации -->
           <form class="forma" method="post" action="auth.php?mode=register" autocomplete="off">
             <div class="forma-setka">
               <div class="pole"><p class="s-metka t-12 c-sepia">Логин</p><div class="pole-vvod"><input type="text" name="reg_login" required autocomplete="off"></div></div>

@@ -1,18 +1,20 @@
 <?php
 require __DIR__ . '/db.php';
-session_start();
 header('Content-Type: application/json; charset=utf-8');
 
-if (empty($_SESSION['user_id'])) {
+if (!is_logged_in()) {
     echo json_encode(['ok' => false, 'needAuth' => true, 'message' => 'Нужно войти']);
     exit;
 }
+
+$u = current_user();
+$userId = (int)$u['id'];
+
 $filmId = filter_input(INPUT_POST, 'film_id', FILTER_VALIDATE_INT);
 if (!$filmId || $filmId < 1) {
     echo json_encode(['ok' => false, 'message' => 'Неверный id']);
     exit;
 }
-$userId = (int)$_SESSION['user_id'];
 
 $check = $pdo->prepare('SELECT id FROM favorites WHERE user_id = ? AND film_id = ? LIMIT 1');
 $check->execute([$userId, $filmId]);

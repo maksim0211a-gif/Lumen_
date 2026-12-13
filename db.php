@@ -30,7 +30,6 @@ try {
     exit('Не удалось подключиться к базе данных: ' . htmlspecialchars($e->getMessage()));
 }
 
-/* ---- Хелперы для авторизации, доступные на всех страницах ---- */
 function current_user(): ?array {
     return $_SESSION['user'] ?? null;
 }
@@ -49,4 +48,26 @@ function favorite_ids_for(int $userId): array {
     $stmt = $pdo->prepare('SELECT film_id FROM favorites WHERE user_id = ?');
     $stmt->execute([$userId]);
     return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+}
+
+function history_touch(int $userId, int $filmId): void {
+    global $pdo;
+    $stmt = $pdo->prepare(
+        'INSERT INTO view_history (user_id, film_id, viewed_at)
+         VALUES (?, ?, NOW())
+         ON DUPLICATE KEY UPDATE viewed_at = NOW()'
+    );
+    $stmt->execute([$userId, $filmId]);
+}
+function history_last_for(int $userId, int $limit = 3): array {
+    global $pdo;
+    $stmt = $pdo->prepare(
+        'SELECT f.* FROM view_history vh
+         JOIN film f ON f.id = vh.film_id
+         WHERE vh.user_id = ?
+         ORDER BY vh.viewed_at DESC
+         LIMIT ' . (int)$limit
+    );
+    $stmt->execute([$userId]);
+    return $stmt->fetchAll();
 }

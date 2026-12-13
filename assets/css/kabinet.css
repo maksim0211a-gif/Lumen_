@@ -3,6 +3,9 @@
 main > section { padding: 0 0 56px; }
 main > section + section { padding-top: 56px; border-top: 3px double rgba(43,33,26,.25); }
 
+/* Секция с хлебными крошками */
+.kabinet-section-kroshki { padding-top: 0; padding-bottom: 0; }
+
 /* Шапка кабинета */
 .kabinet-shapka {
   display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
@@ -21,6 +24,7 @@ main > section + section { padding-top: 56px; border-top: 3px double rgba(43,33,
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   color: var(--c-belyy);
 }
+.kabinet-ava-ikonka { width: 34px; height: 34px; }
 .kabinet-kto > p.s-zagolovok { line-height: 1.05; }
 
 /* Раскладка разделов */
@@ -138,6 +142,19 @@ main > section + section { padding-top: 56px; border-top: 3px double rgba(43,33,
 .tarif-punkt.net p { color: var(--c-tuskly); }
 .tarif .knopka { width: 100%; margin-top: auto; }
 
+/* Профиль */
+.profil-deystviya {
+  margin-top: 22px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Избранное — карточки */
+.kabinet-kartochka-ssylka { position: absolute; inset: 0; z-index: 1; }
+.kabinet-knopka-serdce { position: absolute; right: 14px; bottom: 14px; z-index: 5; }
+.kabinet-ikonka-serdce { width: 16px; height: 16px; }
+
 /* Медиа */
 @media (max-width: 899px) {
   .kabinet-razdel { grid-template-columns: 1fr; }
@@ -150,4 +167,8 @@ main > section + section { padding-top: 56px; border-top: 3px double rgba(43,33,
 }
 @media (max-width: 575px) {
   .zapis-istorii { grid-template-columns: 1fr; }
+}
+
+.soobshchenie soobshchenie-uspeh {
+  margin-bottom:18px;
 }

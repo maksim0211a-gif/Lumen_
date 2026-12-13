@@ -2,6 +2,9 @@
 
 main > section { padding: 0 0 56px; }
 
+/* Секция с хлебными крошками */
+.oplata-section-kroshki { padding-bottom: 0; }
+
 .oplata-tarify { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px; }
 .oplata-tarif {
   position: relative; display: grid; gap: 8px; align-content: start;
@@ -35,6 +38,7 @@ main > section { padding: 0 0 56px; }
 
 .pole-ryad { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .pole-nabor { display: grid; gap: 16px; }
+.pole-nabor-rekvizity { margin-top: 20px; }
 
 .soglasie { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
 .soglasie input { width: 18px; height: 18px; margin-top: 3px; flex: 0 0 18px; accent-color: var(--c-surik); }
@@ -61,6 +65,7 @@ main > section { padding: 0 0 56px; }
   display: flex; align-items: center; justify-content: center;
   background: var(--c-bumaga-svet); border: 2px solid #f7f2e4; color: var(--c-surik);
 }
+.kvad-znak-ikonka { width: 22px; height: 22px; }
 .shagi { display: grid; gap: 16px; }
 .shag { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; align-items: start; }
 .shag-nomer {
@@ -133,4 +138,8 @@ main > section { padding: 0 0 56px; }
 }
 @media (max-width: 575px) {
   .pole-ryad { grid-template-columns: 1fr; }
+}
+
+soobshchenie soobshchenie-oshibka {
+  margin-bottom:16px;
 }

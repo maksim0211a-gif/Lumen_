@@ -1,5 +1,7 @@
 /* auth.css — стили только для страницы входа/регистрации */
 
+.auth-section { padding-top: 0; }
+
 .vkhod { max-width: 720px; margin: 0 auto; margin-bottom: 40px; }
 .vkhod-plita { display: grid; gap: 22px; padding: 34px 38px 38px; }
 .vkhod-zagolovok { display: grid; gap: 6px; }

@@ -3,10 +3,12 @@
 main > section { padding: 56px 0; }
 main > section + section { border-top: 3px double rgba(43,33,26,.25); }
 
+/* Секция с хлебными крошками */
+.serial-section-kroshki { padding-top: 0; padding-bottom: 0; }
+
 /* ГЕРОЙ */
 .serial-plita { padding: 8px 0 60px; border-bottom: 3px double rgba(43,33,26,.35); }
 
-/* ИЗМЕНЕНО: align-items: center для центровки текста относительно постера */
 .serial-verh { display: grid; grid-template-columns: 380px 1fr; gap: 56px; align-items: center; }
 
 .serial-poster {
@@ -38,7 +40,7 @@ main > section + section { border-top: 3px double rgba(43,33,26,.25); }
   border: 1px solid rgba(246,239,221,.4); color: var(--c-belyy);
   text-transform: uppercase; letter-spacing: .12em;
 }
-.serial-tekst { display: grid; gap: 24px; align-content: center; } /* Изменено с start на center */
+.serial-tekst { display: grid; gap: 24px; align-content: center; }
 .serial-zagolovok > p.s-zagolovok { line-height: .95; }
 .serial-dannye { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .serial-dannye > p { text-transform: uppercase; letter-spacing: .12em; }
@@ -215,6 +217,9 @@ main > section + section { border-top: 3px double rgba(43,33,26,.25); }
 .akt-podpis .s-metka { text-transform: uppercase; letter-spacing: .14em; }
 .kartochka-akt.gruppa .portret { border-style: dashed; }
 .komanda-net { padding: 24px; border: 1px dashed rgba(43,33,26,.35); color: var(--c-sepia); }
+
+/* Иконка звезды в рейтингах */
+.reyting-zvezda { width: 16px; height: 16px; }
 
 /* МЕДИА */
 @media (max-width: 1199px) {

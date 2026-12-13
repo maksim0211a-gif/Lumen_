@@ -77,6 +77,11 @@ $u = current_user();
 $favIds = $u ? favorite_ids_for((int)$u['id']) : [];
 $isFav = in_array((int)$filmData['id'], $favIds, true);
 
+if ($u) {
+    history_touch((int)$u['id'], (int)$filmData['id']);
+}
+
+
 $ratings = [
     ['label'=>'LUMEN','value'=>$filmData['rating_lumen']],
     ['label'=>'TOMATO','value'=>$filmData['rating_tomato']],
@@ -116,7 +121,7 @@ $seasonsLabel = $hasSeasons
 <?php include __DIR__ . '/header.php'; ?>
 
 <main>
-  <section style="padding-top:0;padding-bottom:0;">
+  <section class="serial-section-kroshki">
     <div class="container"><div class="kroshki">
       <a href="index.php"><p class="s-metka t-16 c-tuskly">Главная</p></a>
       <p class="razdelitel s-metka t-14">◆</p>
@@ -176,7 +181,7 @@ $seasonsLabel = $hasSeasons
         <?php foreach ($ratings as $r): if ($r['value'] === null) continue; ?>
         <div class="reyting">
           <div class="reyting-znach">
-            <?php if ($r['label']==='LUMEN'): ?><svg class="ikonka zvezda" style="width:16px;height:16px"><use href="#ikon-zvezda"/></svg><?php endif; ?>
+            <?php if ($r['label']==='LUMEN'): ?><svg class="ikonka zvezda reyting-zvezda"><use href="#ikon-zvezda"/></svg><?php endif; ?>
             <p class="s-zagolovok t-32 w-700 chislo"><?= number_format((float)$r['value'], 1) ?></p>
             <p class="s-metka t-12 c-tuskly">/10</p>
           </div>
@@ -184,7 +189,7 @@ $seasonsLabel = $hasSeasons
         </div>
         <?php endforeach; ?>
       </div>
-      <div class="otsenka-shkala"><div class="otsenka-zapolnenie" style="width:<?= e($ratingWidth) ?>%"></div></div>
+      <div class="otsenka-shkala"><div class="otsenka-zapolnenie" data-w="<?= e($ratingWidth) ?>"></div></div>
       <div class="otsenka-niz"><p class="s-metka t-12 c-surik"><?= $mainRating >= 8 ? 'Отлично' : 'Оценка зрителей' ?></p><p class="s-metka t-12 c-tuskly">Рейтинги из базы LUMEN</p></div>
       </div>
       <div class="nagrady-plita"><p class="plita-zagolovok s-metka t-14 c-sepia">Награды и номинации</p><div class="nagrady-ryad">

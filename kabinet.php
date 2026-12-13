@@ -30,10 +30,33 @@ $uid = (int)$u['id'];
 $av = avatar_path($u);
 $roleText = $u['role'] === 'admin' ? 'Администратор' : 'Зритель';
 
+// Читаем актуальный тариф из БД и синхронизируем сессию
+$tarifRow = $pdo->prepare('SELECT tarif FROM users WHERE id = ? LIMIT 1');
+$tarifRow->execute([$uid]);
+$dbTarif = $tarifRow->fetchColumn();
+if ($dbTarif) {
+    $currentTarif = $dbTarif;
+    $_SESSION['user']['tarif'] = $dbTarif;
+} else {
+    $currentTarif = $u['tarif'] ?? 'bazovyy';
+}
+
+$tarifInfo = [
+    'bazovyy'  => ['name' => 'Базовый',  'price' => 0,   'next' => 'далее бесплатно'],
+    'standart' => ['name' => 'Стандарт', 'price' => 399, 'next' => 'далее 399 ₽ / месяц'],
+    'premium'  => ['name' => 'Премиум',  'price' => 699, 'next' => 'далее 699 ₽ / месяц'],
+];
+$cur = $tarifInfo[$currentTarif] ?? $tarifInfo['bazovyy'];
+
+$paidNotice = '';
+if (isset($_GET['paid']) && isset($tarifInfo[$_GET['paid']])) {
+    $paidNotice = 'Тариф «' . $tarifInfo[$_GET['paid']]['name'] . '» успешно активирован.';
+}
+
 $favStmt = $pdo->prepare("SELECT f.* FROM favorites fav JOIN film f ON f.id = fav.film_id WHERE fav.user_id = ? ORDER BY fav.created_at DESC");
 $favStmt->execute([$uid]);
 $favorites = $favStmt->fetchAll();
-$history = $pdo->query("SELECT * FROM film ORDER BY RAND() LIMIT 3")->fetchAll();
+$history = history_last_for($uid, 3);
 ?>
 <!DOCTYPE html>
 <html lang="ru">
@@ -61,7 +84,7 @@ $history = $pdo->query("SELECT * FROM film ORDER BY RAND() LIMIT 3")->fetchAll()
 <?php include __DIR__ . '/header.php'; ?>
 
 <main>
-  <section style="padding-top:0;padding-bottom:0;">
+  <section class="kabinet-section-kroshki">
     <div class="container">
       <div class="kroshki">
         <a href="index.php"><p class="s-metka t-16 c-tuskly">Главная</p></a>
@@ -73,12 +96,16 @@ $history = $pdo->query("SELECT * FROM film ORDER BY RAND() LIMIT 3")->fetchAll()
 
   <section>
     <div class="container">
+      <?php if ($paidNotice): ?>
+        <div class="soobshchenie soobshchenie-uspeh" ><p class="s-metka t-14"><?= e($paidNotice) ?></p></div>
+      <?php endif; ?>
+
       <div class="kabinet-shapka">
         <div class="kabinet-ava">
           <?php if ($av): ?>
             <img src="<?= e($av) ?>" alt="avatar">
           <?php else: ?>
-            <div class="kabinet-ava-simbol"><svg class="ikonka" style="width:34px;height:34px"><use href="#ikon-chelovek"/></svg></div>
+            <div class="kabinet-ava-simbol"><svg class="ikonka kabinet-ava-ikonka"><use href="#ikon-chelovek"/></svg></div>
           <?php endif; ?>
         </div>
         <div class="kabinet-kto">
@@ -142,7 +169,7 @@ $history = $pdo->query("SELECT * FROM film ORDER BY RAND() LIMIT 3")->fetchAll()
                 <?php endforeach; ?>
               </div>
             <?php else: ?>
-              <div class="pusto"><svg class="pechat"><use href="#znak-pechat"/></svg><p class="s-zagolovok t-24 w-700 c-chernila">История пока пуста</p></div>
+              <div class="pusto"><p class="s-zagolovok t-24 w-700 c-chernila">История пока пуста</p></div>
             <?php endif; ?>
           </div>
 
@@ -158,13 +185,13 @@ $history = $pdo->query("SELECT * FROM film ORDER BY RAND() LIMIT 3")->fetchAll()
                 ?>
                 <div class="kartochka">
                   <div class="poster <?= e($cls) ?>">
-                    <a class="kartochka-ssylka" href="<?= $isSer ? 'serial.php' : 'film.php' ?>?id=<?= (int)$f['id'] ?>" style="position:absolute;inset:0;z-index:1;"></a>
+                    <a class="kartochka-ssylka kabinet-kartochka-ssylka" href="<?= $isSer ? 'serial.php' : 'film.php' ?>?id=<?= (int)$f['id'] ?>"></a>
                     <div class="foto-mesto"><?php if ($pst): ?><img class="foto" src="<?= e($pst) ?>" alt="<?= e($f['title']) ?>" loading="lazy"><?php endif; ?></div>
                     <p class="reitings s-metka t-14 w-700"><span class="zvezda">★</span> <?= number_format((float)$f['rating_lumen'], 1) ?></p>
                     <p class="vod-znak s-metka t-12">LUMEN</p>
                     <div class="poster-podpis"><p class="s-metka t-14 c-belyy"><?= e($f['genre']) ?> · <?= (int)$f['year'] ?></p></div>
-                    <button class="knopka-serdce" data-film-id="<?= (int)$f['id'] ?>" title="Убрать из избранного" style="position:absolute;right:14px;bottom:14px;z-index:5;">
-                      <svg class="ikonka" style="width:16px;height:16px"><use href="#ikon-serdce"/></svg>
+                    <button class="knopka-izbr aktiv kabinet-knopka-serdce" data-film-id="<?= (int)$f['id'] ?>" title="Убрать из избранного">
+                      <svg class="ikonka kabinet-ikonka-serdce"><use href="#ikon-serdce"/></svg>
                     </button>
                   </div>
                   <div class="podpis">
@@ -189,60 +216,68 @@ $history = $pdo->query("SELECT * FROM film ORDER BY RAND() LIMIT 3")->fetchAll()
             <div class="podpiska-tekushchaya">
               <div class="podpiska-svedeniya">
                 <p class="shtamp s-metka t-12 w-700">Активна</p>
-                <p class="s-zagolovok t-32 w-700">Базовый тариф LUMEN</p>
-                <p class="s-metka t-14 c-tuskly">Действует до 12 декабря 2026 года · далее 299 ₽ / месяц</p>
+                <p class="s-zagolovok t-32 w-700"><?= e($cur['name']) ?> тариф LUMEN</p>
+                <p class="s-metka t-14 c-tuskly">Действует до 12 декабря 2026 года · <?= e($cur['next']) ?></p>
               </div>
               <div class="podpiska-pravo">
                 <div class="podpiska-status s-metka t-12">Включена автопродление</div>
-                <button class="knopka"><p class="s-metka t-14">Отменить</p></button>
+                <a href="oplata.php" class="knopka"><p class="s-metka t-14">Сменить тариф</p></a>
               </div>
             </div>
 
             <div class="tarify">
-              <div class="tarif tarif-tekushchiy">
+              <?php
+              $tarifCards = [
+                  'bazovyy' => [
+                      'name' => 'Базовый',
+                      'sub'  => 'Всё, что нужно для вечера',
+                      'price'=> '0 ₽',
+                      'cond' => 'Без ограничений по времени',
+                      'feats'=> ['Просмотр на 1 устройстве', 'HD качество'],
+                      'off'  => ['Без скачивания'],
+                  ],
+                  'standart' => [
+                      'name' => 'Стандарт',
+                      'sub'  => 'Для тех, кто смотрит вдвоём',
+                      'price'=> '399 ₽',
+                      'cond' => 'Экономия 20%',
+                      'feats'=> ['Просмотр на 2 устройствах', 'Full HD', 'Скачивание на 1 устройство'],
+                      'off'  => [],
+                  ],
+                  'premium' => [
+                      'name' => 'Премиум',
+                      'sub'  => 'Кинотеатр без компромиссов',
+                      'price'=> '699 ₽',
+                      'cond' => 'Первый месяц бесплатно',
+                      'feats'=> ['Просмотр на 4 устройствах', '4K HDR и Dolby Atmos', 'Скачивание без ограничений'],
+                      'off'  => [],
+                  ],
+              ];
+              foreach ($tarifCards as $key => $card):
+                  $isCur = $key === $currentTarif;
+              ?>
+              <div class="tarif <?= $isCur ? 'tarif-tekushchiy' : '' ?>">
                 <div class="tarif-nazvanie">
-                  <p class="s-zagolovok t-24 w-700">Базовый</p>
-                  <p class="s-metka t-12 c-sepia">Всё, что нужно для вечера</p>
+                  <p class="s-zagolovok t-24 w-700"><?= e($card['name']) ?></p>
+                  <p class="s-metka t-12 c-sepia"><?= e($card['sub']) ?></p>
                 </div>
-                <div class="tarif-cena"><p class="s-zagolovok t-48 w-700 znachenie">0 ₽</p><p class="s-metka t-14 c-sepia">/ мес</p></div>
-                <p class="tarif-usloviya s-metka t-12 c-tuskly">Без ограничений по времени</p>
+                <div class="tarif-cena"><p class="s-zagolovok t-48 w-700 znachenie"><?= e($card['price']) ?></p><p class="s-metka t-14 c-sepia">/ мес</p></div>
+                <p class="tarif-usloviya s-metka t-12 c-tuskly"><?= e($card['cond']) ?></p>
                 <div class="tarif-spisok">
-                  <div class="tarif-punkt"><svg class="ikonka"><use href="#ikon-galochka"/></svg><p class="s-tekst t-14">Просмотр на 1 устройстве</p></div>
-                  <div class="tarif-punkt"><svg class="ikonka"><use href="#ikon-galochka"/></svg><p class="s-tekst t-14">HD качество</p></div>
-                  <div class="tarif-punkt net"><svg class="ikonka"><use href="#ikon-krest"/></svg><p class="s-tekst t-14">Без скачивания</p></div>
+                  <?php foreach ($card['feats'] as $ft): ?>
+                    <div class="tarif-punkt"><svg class="ikonka"><use href="#ikon-galochka"/></svg><p class="s-tekst t-14"><?= e($ft) ?></p></div>
+                  <?php endforeach; ?>
+                  <?php foreach ($card['off'] as $ft): ?>
+                    <div class="tarif-punkt net"><svg class="ikonka"><use href="#ikon-krest"/></svg><p class="s-tekst t-14"><?= e($ft) ?></p></div>
+                  <?php endforeach; ?>
                 </div>
-                <button class="knopka knopka-osnova"><p class="s-metka t-14 c-belyy">Ваш тариф</p></button>
+                <?php if ($isCur): ?>
+                  <button class="knopka knopka-osnova" disabled><p class="s-metka t-14 c-belyy">Ваш тариф</p></button>
+                <?php else: ?>
+                  <a href="oplata.php?tarif=<?= e($key) ?>" class="knopka knopka-vtor"><p class="s-metka t-14"><?= $key === 'bazovyy' ? 'Сменить на базовый' : 'Сменить тариф' ?></p></a>
+                <?php endif; ?>
               </div>
-
-              <div class="tarif">
-                <div class="tarif-nazvanie">
-                  <p class="s-zagolovok t-24 w-700">Стандарт</p>
-                  <p class="s-metka t-12 c-sepia">Для тех, кто смотрит вдвоём</p>
-                </div>
-                <div class="tarif-cena"><p class="s-zagolovok t-48 w-700 znachenie">399 ₽</p><p class="s-metka t-14 c-sepia">/ мес</p></div>
-                <p class="tarif-usloviya s-metka t-12 c-tuskly">Экономия 20%</p>
-                <div class="tarif-spisok">
-                  <div class="tarif-punkt"><svg class="ikonka"><use href="#ikon-galochka"/></svg><p class="s-tekst t-14">Просмотр на 2 устройствах</p></div>
-                  <div class="tarif-punkt"><svg class="ikonka"><use href="#ikon-galochka"/></svg><p class="s-tekst t-14">Full HD</p></div>
-                  <div class="tarif-punkt"><svg class="ikonka"><use href="#ikon-galochka"/></svg><p class="s-tekst t-14">Скачивание на 1 устройство</p></div>
-                </div>
-                <a href="oplata.php?tarif=standart" class="knopka knopka-vtor"><p class="s-metka t-14">Сменить тариф</p></a>
-              </div>
-
-              <div class="tarif">
-                <div class="tarif-nazvanie">
-                  <p class="s-zagolovok t-24 w-700">Премиум</p>
-                  <p class="s-metka t-12 c-sepia">Кинотеатр без компромиссов</p>
-                </div>
-                <div class="tarif-cena"><p class="s-zagolovok t-48 w-700 znachenie">699 ₽</p><p class="s-metka t-14 c-sepia">/ мес</p></div>
-                <p class="tarif-usloviya s-metka t-12 c-tuskly">Первый месяц бесплатно</p>
-                <div class="tarif-spisok">
-                  <div class="tarif-punkt"><svg class="ikonka"><use href="#ikon-galochka"/></svg><p class="s-tekst t-14">Просмотр на 4 устройствах</p></div>
-                  <div class="tarif-punkt"><svg class="ikonka"><use href="#ikon-galochka"/></svg><p class="s-tekst t-14">4K HDR и Dolby Atmos</p></div>
-                  <div class="tarif-punkt"><svg class="ikonka"><use href="#ikon-galochka"/></svg><p class="s-tekst t-14">Скачивание без ограничений</p></div>
-                </div>
-                <a href="oplata.php?tarif=premium" class="knopka knopka-vtor"><p class="s-metka t-14">Сменить тариф</p></a>
-              </div>
+              <?php endforeach; ?>
             </div>
           </div>
 
@@ -254,7 +289,7 @@ $history = $pdo->query("SELECT * FROM film ORDER BY RAND() LIMIT 3")->fetchAll()
                 <div class="pole"><p class="s-metka t-12 c-sepia">Логин</p><div class="pole-vvod"><input type="text" value="<?= e($u['login']) ?>" readonly></div></div>
                 <div class="pole"><p class="s-metka t-12 c-sepia">Имя</p><div class="pole-vvod"><input type="text" value="<?= e($u['display_name']) ?>" readonly></div></div>
               </div>
-              <div style="margin-top: 22px; display: flex; gap: 12px; flex-wrap: wrap;">
+              <div class="profil-deystviya">
                 <a href="kabinet.php?logout=1" class="knopka knopka-ubrat"><p class="s-metka t-14 c-belyy">Выйти из аккаунта</p></a>
               </div>
             </div>

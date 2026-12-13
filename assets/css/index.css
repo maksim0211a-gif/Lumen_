@@ -185,6 +185,10 @@ main > section { padding-bottom: 76px; }
 }
 .citata-podpis { margin-top: 22px; text-transform: uppercase; letter-spacing: .14em; }
 
+/* Орнамент в цитате */
+.citata-ornament { margin-bottom: 24px; }
+.citata-ornament-svg { width: 120px; height: 16px; }
+
 /* Подборка */
 .podbor-zakryt {
   display: grid; justify-items: center; gap: 16px; text-align: center;
@@ -263,3 +267,7 @@ main > section { padding-bottom: 76px; }
   .podbor-kartochka { grid-template-columns: 110px 1fr; align-items: center; }
   .podbor-poster { height: 150px; }
 }
+
+
+.podbor-kartochka { color: inherit; text-decoration: none; }
+.podbor-kartochka:hover .podbor-tekst .s-zagolovok { color: var(--c-surik); }

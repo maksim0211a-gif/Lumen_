@@ -1,15 +1,4 @@
-<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
-  <symbol id="znak-lumen" viewBox="0 0 64 64">
-    <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2"/>
-    <circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width="1" opacity=".6"/>
-    <g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".8">
-      <path d="M32 6v5M32 53v5M6 32h5M53 32h5M14 14l4 4M46 46l4 4M50 14l-4 4M18 46l-4 4"/>
-    </g>
-    <circle cx="24" cy="26" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
-    <circle cx="40" cy="26" r="5" fill="none" stroke="currentColor" stroke-width="2"/>
-    <rect x="19" y="35" width="26" height="7" rx="2" fill="currentColor"/>
-    <path d="M45 39l7-3v11l-7-3z" fill="currentColor"/>
-  </symbol>
+<svg xmlns="http://www.w3.org/2000/svg">
   <symbol id="znak-pechat" viewBox="0 0 64 64">
     <path d="M32 3l6 4 7-2 3 7 7 3-1 7 5 6-5 6 1 7-7 3-3 7-7-2-6 4-6-4-7 2-3-7-7-3 1-7-5-6 5-6-1-7 7-3 3-7 7 2z" fill="currentColor"/>
     <circle cx="32" cy="32" r="17" fill="none" stroke="#f6efdd" stroke-width="1.5" opacity=".55"/>
@@ -73,6 +62,19 @@
     <rect x="3" y="6" width="18" height="12" fill="none" stroke="currentColor" stroke-width="2"/>
     <path d="M3 10h18" stroke="currentColor" stroke-width="2"/>
   </symbol>
+  <symbol id="ikon-kvad" viewBox="0 0 24 24">
+    <rect x="3" y="3" width="7" height="7" fill="currentColor"/>
+    <rect x="14" y="3" width="7" height="7" fill="currentColor"/>
+    <rect x="3" y="14" width="7" height="7" fill="currentColor"/>
+    <rect x="14" y="14" width="3" height="3" fill="currentColor"/>
+    <rect x="18" y="18" width="3" height="3" fill="currentColor"/>
+  </symbol>
+  <symbol id="ikon-koshelek" viewBox="0 0 24 24">
+    <path d="M3 7h15a3 3 0 013 3v7a3 3 0 01-3 3H6a3 3 0 01-3-3V7z" fill="none" stroke="currentColor" stroke-width="2"/>
+    <path d="M3 7l3-3h11l3 3" fill="none" stroke="currentColor" stroke-width="2"/>
+    <circle cx="17" cy="14" r="1.5" fill="currentColor"/>
+  </symbol>
+
   <symbol id="znak-nagrada" viewBox="0 0 64 64">
     <circle cx="32" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="2"/>
     <circle cx="32" cy="24" r="10" fill="none" stroke="currentColor" stroke-width="1" opacity=".6"/>

@@ -88,7 +88,59 @@ foreach (array_keys($genres) as $g) {
 
 $u = current_user();
 $favIds = $u ? favorite_ids_for((int)$u['id']) : [];
-$recent = $pdo->query($filmQuery . " ORDER BY RAND() LIMIT 4")->fetchAll();
+
+/* ===== РЕКОМЕНДАЦИИ ===== */
+$recent = [];
+$recoGenres = [];
+$recoSource = 'top';
+
+if ($u) {
+    $uid = (int)$u['id'];
+
+    // 1. Получаем жанры последних 3 просмотров
+    $lastStmt = $pdo->prepare("SELECT f.genre FROM view_history vh JOIN film f ON f.id = vh.film_id WHERE vh.user_id = ? ORDER BY vh.viewed_at DESC LIMIT 3");
+    $lastStmt->execute([$uid]);
+    $lastGenres = $lastStmt->fetchAll(PDO::FETCH_COLUMN);
+
+    // ИЗМЕНЕНО: берем до 3 уникальных жанров вместо 2
+    $recoGenres = array_slice(array_values(array_unique($lastGenres)), 0, 3);
+
+    if ($recoGenres) {
+        $recoSource = 'genre';
+        
+        // 2. Собираем фильмы по жанрам, пока не наберем 4 (или сколько есть)
+        $recStmt = $pdo->prepare(
+            "SELECT f.*,
+                (SELECT COUNT(DISTINCT e.season_number) FROM episodes e WHERE e.film_id = f.id) AS season_count,
+                (SELECT COUNT(*) FROM episodes e WHERE e.film_id = f.id) AS episode_count
+             FROM film f
+             WHERE f.genre = ?
+               AND f.id NOT IN (SELECT film_id FROM view_history WHERE user_id = ?)
+             ORDER BY f.rating_lumen DESC, f.id DESC
+             LIMIT ?"
+        );
+
+        foreach ($recoGenres as $rg) {
+            if (count($recent) >= 4) break; // Уже набрали 4, дальше не идем
+            
+            $need = 4 - count($recent); // Сколько еще нужно добрать
+            $recStmt->bindValue(1, $rg);
+            $recStmt->bindValue(2, $uid);
+            $recStmt->bindValue(3, $need, PDO::PARAM_INT);
+            $recStmt->execute();
+            
+            foreach ($recStmt->fetchAll() as $row) {
+                $recent[] = $row;
+            }
+        }
+    }
+}
+
+// 3. Если истории нет вообще — показываем топ-4 по рейтингу (и пишем "По рейтингу")
+if (!$recent) {
+    $recent = $pdo->query($filmQuery . " ORDER BY f.rating_lumen DESC, f.id DESC LIMIT 4")->fetchAll();
+    $recoSource = 'top';
+}
 ?>
 <!DOCTYPE html>
 <html lang="ru">
@@ -239,7 +291,7 @@ $recent = $pdo->query($filmQuery . " ORDER BY RAND() LIMIT 4")->fetchAll();
   <section>
     <div class="container">
       <div class="citata-plita">
-        <div class="ornament citata-ornament" style="margin-bottom: 24px;"><svg style="width: 120px; height: 16px;"><use href="#ris-ornament"/></svg></div>
+        <div class="ornament citata-ornament"><svg class="citata-ornament-svg"><use href="#ris-ornament"/></svg></div>
         <p class="s-zagolovok t-48 w-700 c-siniy"><span class="bukvica">М</span>ы не смотрим кино — мы в нём немного живём. Поэтому хороший сериал заканчивается как переезд: всё знакомое, а света чуть меньше.</p>
         <p class="citata-podpis s-metka t-14 c-sepia">— из редакционной колонки, выпуск № 12</p>
       </div>
@@ -262,10 +314,19 @@ $recent = $pdo->query($filmQuery . " ORDER BY RAND() LIMIT 4")->fetchAll();
       </div>
 
       <div class="podbor-otkryt" <?= $u ? '' : 'hidden' ?>>
-        <p class="podbor-opisanie s-tekst t-16 c-sepia">Алгоритм читает твой вечерний профиль: тише, медленнее, с одним сильным финалом. Вот четыре названия, которые попадают в него почти без промаха.</p>
+        <p class="podbor-opisanie s-tekst t-16 c-sepia">
+          <?php if ($recoSource === 'genre' && $recoGenres): ?>
+            Подобрано по жанрам из вашей истории просмотров: <?= e(implode(', ', $recoGenres)) ?>. Названия, которые продолжают вашу линию вечера.
+          <?php else: ?>
+            Пока нет истории просмотров — показываем лучшее по рейтингу LUMEN. Откройте любой фильм или сериал, и подборка начнёт учитывать ваши вкусы.
+          <?php endif; ?>
+        </p>
         <div class="podbor-setka">
-          <?php foreach ($recent as $rc): ?>
-          <div class="podbor-kartochka">
+          <?php foreach ($recent as $rc):
+            $rcIsSer = (int)$rc['is_series'] === 1;
+            $rcHref  = ($rcIsSer ? 'serial.php' : 'film.php') . '?id=' . (int)$rc['id'];
+          ?>
+          <a href="<?= e($rcHref) ?>" class="podbor-kartochka">
             <div class="podbor-poster <?= e(genreClass($rc['genre'], $genres)) ?>">
               <div class="foto-mesto">
                 <?php if ($pst = getPoster($rc)): ?><img class="foto" src="<?= e($pst) ?>" alt="<?= e($rc['title']) ?>" loading="lazy"><?php endif; ?>
@@ -273,12 +334,12 @@ $recent = $pdo->query($filmQuery . " ORDER BY RAND() LIMIT 4")->fetchAll();
               <p class="podbor-procent s-metka t-14 w-700 c-siniy"><?= number_format((float)$rc['rating_lumen'] * 10, 0) ?>%</p>
             </div>
             <div class="podbor-tekst">
-              <p class="s-metka t-12 c-surik">Из истории</p>
+              <p class="s-metka t-12 c-surik"><?= $recoSource === 'genre' ? 'По жанру' : 'По рейтингу' ?></p>
               <p class="s-zagolovok t-20 w-700"><?= e($rc['title']) ?></p>
               <p class="s-metka t-12 c-sepia"><span class="c-zoloto">★</span> <?= number_format((float)$rc['rating_lumen'], 1) ?> · <?= (int)$rc['year'] ?> · <?= e($rc['genre']) ?> · <?= e(getCardMeta($rc)) ?></p>
-              <p class="s-tekst t-14 c-tuskly">Похоже на то, что вы смотрели раньше.</p>
+              <p class="s-tekst t-14 c-tuskly"><?= $recoSource === 'genre' ? 'Похоже на то, что вы смотрели раньше.' : 'Одно из самых высоких рейтингов каталога.' ?></p>
             </div>
-          </div>
+          </a>
           <?php endforeach; ?>
         </div>
       </div>
